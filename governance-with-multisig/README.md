@@ -22,21 +22,10 @@ This guide will take you through the following steps:
 
 ## Step by step
 
-We'll begin by setting up the ZeppelinOS project. Clone this repository, install dependencies, and initialize the `zos` project to get started.
-
-```bash
-$ git clone https://github.com/zeppelinos/labs.git
-$ cd labs/governance-with-multisig
-$ npm install
-$ npx zos init governance-with-multisig
-```
-
-Our first step will be to register the `EthBox` contract in our project, deploy the logic contract to the blockchain, and create a new instance. We'll be working on a local ganache instance (you can start one via `./ganache-sh`), though you can also run this on any real network.
+Use a disposable local chain with test accounts only. The examples below use zos-lib directly. They no longer require the legacy package installer. In this directory run `npm ci`, `npm run compile` and `npm test`. For the interactive walkthrough, start `npx truffle develop --log` in a separate terminal. In the first terminal run the following command to write the local EthBox addresses to `zos.local.json`.
 
 ```sh
-$ npx zos add EthBox
-$ npx zos push --skip-compile --network local
-$ npx zos create EthBox --network local
+$ npm run local:setup
 ```
 
 We can test that the `EthBox` instance was correctly deployed by `deposit`ing some ETH on it from a `truffle console`. Replace `MY_ETHBOX_ADDRESS` with the address returned by the last command run above. 
@@ -75,19 +64,10 @@ await app.changeProxyAdmin(proxyAddress, newAdmin);
 
 After this is run, the upgradeability admin of the `EthBox` instance is the multisig wallet itself. Nonetheless, keep in mind that **the owner of the ZeppelinOS App is still the original account**. This means that it is still possible to manage other contract instances (including other instances of `EthBox`, should you have created any), or deploy new logic contracts, from the CLI. Let's try the latter by registering an `EthBoxV2` and deploying the logic contract to the blockchain.
 
-The following commands will register the contract `EthBoxV2` as the new implementation for `EthBox`, deploy it, and register it; all from the CLI.
+Stage the V2 implementation on the local chain. The example leaves the proxy unchanged pending approval from the multisig wallet.
 
 ```sh
-$ npx zos add EthBoxV2:EthBox
-$ npx zos push --skip-compile --network local
-```
-
-However, if we try to upgrade our existing `EthBox` instance to the new version, we'll get an error, since we no longer have permission to do so. This control has been transferred to the multisig.
-
-```sh
-$ npx zos update --all --network local
-Upgrading EthBox proxy without running migrations...
-Proxy EthBox at 0x6e14585e57504e89a82e3cd68c30c849bb7c3583 failed to upgrade
+$ npm run local:stage
 ```
 
 Indeed, if we try to call the `getBalance` function in the existing contract, we'll get zero as a response, since the function does not yet exist in this instance:

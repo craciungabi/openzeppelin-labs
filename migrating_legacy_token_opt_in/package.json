@@ -12,6 +12,38 @@
     "truffle": "^4.1.7",
     "openzeppelin-zos": "^1.9.1",
     "zeppelin-solidity": "^1.8.0",
-    "zos-upgradeability": "git://github.com/zeppelinos/upgradeability-lib.git#68cd61fb48d0e4eec7142241448efa40c395bf33"
+    "zos-upgradeability": "https://codeload.github.com/zeppelinos/upgradeability-lib/tar.gz/68cd61fb48d0e4eec7142241448efa40c395bf33"
+  },
+  "overrides": {
+    "growl": "1.10.5",
+    "minimist": "1.2.8",
+    "minimatch@^3": "^3.1.5",
+    "y18n@^3": "3.2.2",
+    "crypto-js": "4.2.0",
+    "underscore": "^1.13.8",
+    "request": {
+      "form-data": "^2.5.6"
+    },
+    "json-schema": "0.4.0",
+    "proxy-addr": "2.0.8",
+    "eth-sig-util": {
+      "ethereumjs-abi": "0.6.8"
+    },
+    "web3-providers-ws": {
+      "websocket": "1.0.35"
+    },
+    "web3@^0": {
+      "bignumber.js": "2.4.0"
+    },
+    "cross-spawn@^6": "^6.0.7",
+    "cross-spawn@^7": "^7.1.1",
+    "set-value@^0": "2.0.1",
+    "lodash@^4": "^4.17.23",
+    "lodash-es@^4": "^4.17.23",
+    "thenify": "3.3.1",
+    "elliptic@^6": "^6.6.1",
+    "cipher-base": "^1.0.5",
+    "sha.js": "^2.4.12",
+    "pbkdf2@^3": "^3.1.3"
   }
 }

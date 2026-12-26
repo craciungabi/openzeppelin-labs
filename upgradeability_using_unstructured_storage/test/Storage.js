@@ -20,7 +20,8 @@ contract('OwnedUpgradeabilityProxy', ([_, proxyOwner, tokenOwner, anotherAccount
   it('should store implementation in specified location', async function () {
     const position = web3.sha3("org.zeppelinos.proxy.implementation");
     const storage = await web3.eth.getStorageAt(proxy.address, position);
-    assert.equal(storage, impl_v0.address);
+    // JSON-RPC implementations may return a padded 32-byte storage word.
+    assert.equal(storage.slice(2).padStart(64, '0'), impl_v0.address.slice(2).padStart(64, '0'));
   });
   
 });

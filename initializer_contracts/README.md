@@ -66,7 +66,7 @@ code.
 ## First proof of concept
 
 ```
-$ npx buidler run scripts/poc-1.js
+$ npm test
 ```
 
 For this proof of concept we took the bytecode that results from compilation,

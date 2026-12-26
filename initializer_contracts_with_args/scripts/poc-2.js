@@ -1,10 +1,16 @@
+const { promisify } = require('node:util');
+
+function rpc(method, ...args) {
+  return promisify(web3.eth[method].bind(web3.eth))(...args);
+}
+
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 async function getTransactionReceipt(txid) {
-  while (true) {
-    const receipt = await pweb3.eth.getTransactionReceipt(txid);
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const receipt = await rpc('getTransactionReceipt', txid);
 
     if (receipt) {
       return receipt;
@@ -12,15 +18,16 @@ async function getTransactionReceipt(txid) {
       await sleep(100);
     }
   }
+  throw new Error("Local transaction was not mined");
 }
 
 async function deploy(bytecode) {
-  const tx = await pweb3.eth.sendTransaction({
-    from: (await pweb3.eth.getAccounts())[0],
+  const tx = await rpc('sendTransaction', {
+    from: (await rpc('getAccounts'))[0],
     to: null,
     value: 0,
     data: bytecode,
-    gas: (await pweb3.eth.getBlock('latest')).gasLimit,
+    gas: 5000000,
   });
 
   const receipt = await getTransactionReceipt(tx);
@@ -54,8 +61,6 @@ function getArgs(contract, args) {
 }
 
 async function main() {
-  await run('compile');
-
   const Greeter = artifacts.require('Greeter');
   const AdminUpgradeabilityProxy = artifacts.require('AdminUpgradeabilityProxy');
 
@@ -64,13 +69,17 @@ async function main() {
 
   const args = getArgs(Greeter, ["Hello world!"]);
 
-  const admin = (await pweb3.eth.getAccounts())[1];
+  const admin = (await rpc('getAccounts'))[1];
   const proxy = await AdminUpgradeabilityProxy.new(constructor, implementation, args, { from: admin });
 
-  const greeter = new Greeter(proxy.address);
+  const greeter = await Greeter.at(proxy.address);
 
+  assert.equal(await greeter.greeting(), 'Hello world!');
+  assert((await greeter.created()).gt(0));
   console.log(`Greeting: ${ await greeter.greeting() }`);
   console.log(`Block Nr: ${ (await greeter.created()).toString() }`);
 }
 
-main().catch(console.error);
+contract('Initializer', () => {
+  it('initializes the greeting and creation block', main);
+});

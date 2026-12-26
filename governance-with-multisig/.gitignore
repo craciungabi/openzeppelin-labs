@@ -2,3 +2,5 @@ ganache/*
 node_modules
 
 .zos.session
+zos.local.json
+zos.local.json.new

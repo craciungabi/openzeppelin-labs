@@ -1,0 +1,1 @@
+The compiler uses only contracts/Initializable.sol from the MIT-licensed npm package @openzeppelin/upgrades 2.8.0. The source and LICENSE are preserved unchanged. No JavaScript tooling from that package is required.

@@ -26,3 +26,5 @@ contract every time it needs to be used, concatenated with the arguments specifi
 that is being created.
 
 This is implemented in [`scripts/poc-2.js`](/scripts/poc-2.js).
+
+Run the local example with `npm ci` and `npm test`.
