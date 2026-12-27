@@ -24,7 +24,8 @@ function transformConstructor(
   contractNode,
   source,
   contracts,
-  contractsToArtifactsMap
+  contractsToArtifactsMap,
+  entryPoint
 ) {
   const superCalls = buildSuperCallsForChain(
     contractNode,
@@ -37,7 +38,7 @@ function transformConstructor(
 
   const constructorNode = getConstructor(contractNode);
 
-  const isFullyImplemented = contractNode.fullyImplemented;
+  const isFullyImplemented = entryPoint && contractNode.fullyImplemented;
 
   let removeConstructor = null;
   let constructorBodySource = null;
@@ -80,7 +81,7 @@ function transformConstructor(
   const initializeFuncText = isFullyImplemented
     ? `
     function initialize(${constructorParameterList}) external initializer {
-        __init(true${constructorArgsList});
+        __${contractNode.name}_init(true${constructorArgsList});
     }`
     : "";
 
@@ -93,15 +94,15 @@ function transformConstructor(
 
   const match = /\bcontract[^\{]*{/.exec(contractSource);
   if (!match)
-    throw new Error(`Can't find contract pattern in ${constructorSource}`);
+    throw new Error(`Can't find contract pattern in ${contractSource}`);
 
   return [
     removeConstructor,
     {
-      start: start + match[0].length,
-      end: start + match[0].length,
+      start: start + match.index + match[0].length,
+      end: start + match.index + match[0].length,
       text: `${initializeFuncText}\n
-    function __init(bool callChain${constructorParameterListWithComma}) internal {
+    function __${contractNode.name}_init(bool callChain${constructorParameterListWithComma}) internal onlyInitializing {
         ${superCallsBlock}
         ${declarationInserts}
         ${constructorBodySource}

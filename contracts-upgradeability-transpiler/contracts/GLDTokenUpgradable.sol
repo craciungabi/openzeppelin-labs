@@ -1,24 +1,20 @@
-pragma solidity ^0.5.0;
+pragma solidity ^0.8.20;
 
-import "./@openzeppelin/contracts/token/ERC20/ERC20Upgradable.sol";
-import "./@openzeppelin/contracts/token/ERC20/ERC20DetailedUpgradable.sol";
-import "@openzeppelin/upgrades/contracts/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
-contract GLDTokenUpgradable is Initializable, ERC20Upgradable, ERC20DetailedUpgradable {
+contract GLDTokenUpgradable is Initializable, ERC20Upgradeable {
     function initialize(uint256 initialSupply) external initializer {
-        __init(true, initialSupply);
+        __GLDToken_init(true, initialSupply);
     }
 
-    function __init(bool callChain, uint256 initialSupply) internal {
+    function __GLDToken_init(bool callChain, uint256 initialSupply) internal onlyInitializing {
         if(callChain) {
-            ContextUpgradable.__init(false);
-            ERC20DetailedUpgradable.__init(false, "Gold", "GLD", 18);
+            __ERC20_init("Gold", "GLD");
         }
-        
-        
+
         _mint(msg.sender, initialSupply);
-    
+
     }
 
-    
 }

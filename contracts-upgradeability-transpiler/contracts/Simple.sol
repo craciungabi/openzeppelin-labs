@@ -1,4 +1,4 @@
-pragma solidity ^0.5.0;
+pragma solidity ^0.8.20;
 
 contract NoInheritance {
 
@@ -11,7 +11,7 @@ contract Simple {
     bool public test = true;
     uint256 constant const = 32**22 + 8;
 
-    constructor(uint256 num) public {
+    constructor(uint256 num) {
         count = num;
     }
 
@@ -22,12 +22,12 @@ contract Simple {
 
 contract SimpleInheritanceA {
     uint256 private foo = 42;
-    constructor() public {}
+    constructor() {}
 }
 
 contract SimpleInheritanceB is SimpleInheritanceA {
     bool private bar = false;
-    constructor() public {}
+    constructor() {}
 }
 
 contract SimpleInheritanceC is SimpleInheritanceB {
@@ -38,37 +38,37 @@ contract SimpleInheritanceC is SimpleInheritanceB {
 contract DiamondA {
     uint256 private foo = 42;
     bool public bar;
-    constructor(bool _bar) public {
+    constructor(bool _bar) {
         bar = _bar;
     }
 }
 
-contract DiamondB1 is DiamondA {}
+abstract contract DiamondB1 is DiamondA {}
 
-contract DiamondB2 is DiamondA {
+abstract contract DiamondB2 is DiamondA {
     string public foo;
-    constructor(string memory _foo) public {
+    constructor(string memory _foo) {
         foo = _foo;
     }
 
 }
 
 contract DiamondC is DiamondB1, DiamondB2 {
-    constructor() DiamondA(true) DiamondB2("hello") DiamondB1() public {
+    constructor() DiamondA(true) DiamondB2("hello") DiamondB1() {
 
     }
 }
 
 contract InheritanceWithParamsParent {
-    constructor(bool foo, uint256 bar) public {}
+    constructor(bool foo, uint256 bar) {}
 }
 
 contract InheritanceWithParamsConstructorChild is InheritanceWithParamsParent {
-    constructor() public InheritanceWithParamsParent(true, 564) {}
+    constructor() InheritanceWithParamsParent(true, 564) {}
 }
 
 contract InheritanceWithParamsClassChild is
     InheritanceWithParamsParent(false, 87)
 {
-    constructor() public {}
+    constructor() {}
 }

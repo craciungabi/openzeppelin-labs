@@ -6,7 +6,7 @@ function transformParents(contractNode, source, contracts) {
   if (hasInheritance) {
     return contractNode.baseContracts
       .filter(base =>
-        contracts.some(contract => base.baseName.name === contract)
+        base.baseName.name === "ERC20" || contracts.some(contract => base.baseName.name === contract)
       )
       .map(base => {
         const [start, , baseSource] = getNodeSources(base.baseName, source);
@@ -15,7 +15,7 @@ function transformParents(contractNode, source, contracts) {
         return {
           start: start,
           end: start + len,
-          text: `${baseSource}Upgradable`
+          text: baseSource === "ERC20" ? "ERC20Upgradeable" : baseSource + "Upgradable"
         };
       });
   } else return [];

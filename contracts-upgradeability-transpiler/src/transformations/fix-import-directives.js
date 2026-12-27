@@ -4,6 +4,12 @@ function fixImportDirectives(artifact, artifacts, contracts) {
   const imports = getImportDirectives(artifact.ast);
   return imports.map(imp => {
     const [start, len] = getSourceIndices(imp);
+    if (imp.file === "@openzeppelin/contracts/token/ERC20/ERC20.sol") {
+      return {
+        start, end: start + len,
+        text: 'import "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";'
+      };
+    }
     const isTranspiled = artifacts.some(
       art =>
         art.ast.id === imp.sourceUnit &&

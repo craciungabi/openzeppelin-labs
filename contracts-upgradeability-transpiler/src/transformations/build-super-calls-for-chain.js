@@ -8,7 +8,11 @@ const {
 const { getInheritanceChain } = require("../get-inheritance-chain");
 
 function buildSuperCall(args, name, source) {
-  let superCall = `\n            ${name}Upgradable.__init(false`;
+  if (name === "ERC20") {
+    const values = args.map(arg => getNodeSources(arg, source)[2]);
+    return "\n            __ERC20_init(" + values.join(", ") + ");";
+  }
+  let superCall = `\n            ${name}Upgradable.__${name}_init(false`;
   if (args && args.length) {
     superCall += args.reduce((acc, arg, i) => {
       const [, , argSource] = getNodeSources(arg, source);
@@ -30,7 +34,7 @@ function buildSuperCalls(
     return [
       ...node.baseContracts
         .filter(base =>
-          contracts.some(contract => base.baseName.name === contract)
+          base.baseName.name === "ERC20" || contracts.some(contract => base.baseName.name === contract)
         )
         .map(base => {
           const mod = mods.filter(
@@ -65,7 +69,8 @@ function buildSuperCallsForChain(
   contracts,
   contractsToArtifactsMap
 ) {
-  const chain = getInheritanceChain(contractNode.name, contractsToArtifactsMap);
+  const chain = getInheritanceChain(contractNode.name, contractsToArtifactsMap)
+    .filter(name => contracts.includes(name));
   const mods = chain
     .map(base => {
       const node = getContract(contractsToArtifactsMap[base].ast, base);

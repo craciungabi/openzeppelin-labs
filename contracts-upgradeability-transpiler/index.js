@@ -34,7 +34,7 @@ function transpileContracts(contracts, artifacts) {
   ].filter(contract => {
     const artifact = contractsToArtifactsMap[contract];
     const contractNode = getContract(artifact.ast, contract);
-    return isContract(contractNode);
+    return artifact.sourcePath.startsWith("contracts/") && isContract(contractNode);
   });
 
   const fileTrans = contractsWithInheritance.reduce((acc, contractName) => {
@@ -45,7 +45,7 @@ function transpileContracts(contracts, artifacts) {
     const contractNode = getContract(artifact.ast, contractName);
 
     if (!acc[artifact.fileName]) {
-      const directive = `\nimport "@openzeppelin/upgrades/contracts/Initializable.sol";`;
+      const directive = `\nimport "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";`;
 
       acc[artifact.fileName] = {
         transformations: [
@@ -64,7 +64,8 @@ function transpileContracts(contracts, artifacts) {
         contractNode,
         source,
         contractsWithInheritance,
-        contractsToArtifactsMap
+        contractsToArtifactsMap,
+        contracts.includes(contractName)
       ),
       ...purgeVarInits(contractNode, source),
       transformContractName(contractNode, source, `${contractName}Upgradable`)
@@ -98,8 +99,8 @@ function transpileContracts(contracts, artifacts) {
 }
 
 async function main() {
-  const artifacts = fs.readdirSync("./build/contracts/").map(file => {
-    return JSON.parse(fs.readFileSync(`./build/contracts/${file}`));
+  const artifacts = fs.readJsonSync("./build/artifacts.json").map(name => {
+    return JSON.parse(fs.readFileSync(`./build/contracts/${name}.json`));
   });
 
   const output = transpileContracts(
@@ -120,7 +121,7 @@ async function main() {
       patchedFilePath = file.path.replace("contracts/", "");
     }
     await fs.ensureDir(path.dirname(`./contracts/${patchedFilePath}`));
-    fs.writeFileSync(`./contracts/${patchedFilePath}`, file.source);
+    fs.writeFileSync(`./contracts/${patchedFilePath}`, file.source.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n"));
   }
 }
 
